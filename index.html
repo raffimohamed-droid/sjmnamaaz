@@ -43,7 +43,7 @@
       min-height: 100vh;
       padding: 1.4vh 2.2vw 1.8vh;
       display: grid;
-      grid-template-rows: auto auto 1fr auto auto;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
       gap: 1.5vh;
     }
 
@@ -77,7 +77,6 @@
       cursor: pointer;
     }
 
-    /* Bismillah row with small Kaaba & Green Dome icons (no text) */
     .bismillah-row {
       display: grid;
       grid-template-columns: auto 1fr auto;
@@ -239,32 +238,125 @@
       color: var(--gold);
     }
 
-    .announcement-bar {
-      background: linear-gradient(90deg, rgba(10,30,50,0.95), rgba(18,48,76,0.95), rgba(10,30,50,0.95));
+    .countdown-box {
+      background: linear-gradient(90deg, rgba(10, 34, 43, 0.98), rgba(18, 68, 51, 0.98), rgba(10, 34, 43, 0.98));
       border: 2px solid var(--gold);
       border-radius: 12px;
-      padding: 10px 14px;
-      overflow: hidden;
-      white-space: nowrap;
+      padding: 7px 12px;
       display: flex;
       align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.5vw, 18px);
+      min-width: 0;
+      box-shadow: 0 0 14px rgba(217, 181, 92, 0.12);
     }
 
-    .marquee-track {
-      display: inline-block;
-      padding-left: 100%;
-      font-size: clamp(1rem, 2.7vh, 2rem);
-      font-weight: 700;
+    .countdown-label,
+    .countdown-caption {
       color: var(--gold);
-      animation: scroll-left 22s linear infinite;
+      font-size: clamp(0.7rem, 1.7vh, 1.05rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
     }
 
-    .announcement-bar.static-mode { justify-content: center; }
-    .announcement-bar.static-mode .marquee-track { padding-left: 0; animation: none; }
+    .countdown-prayer {
+      color: var(--white-led);
+      font-size: clamp(0.9rem, 2.1vh, 1.35rem);
+      font-weight: 800;
+      white-space: nowrap;
+    }
 
-    @keyframes scroll-left {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
+    .countdown-time {
+      color: var(--green-led);
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: clamp(1.15rem, 3vh, 2rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      white-space: nowrap;
+      text-shadow: 0 0 12px rgba(73, 232, 138, 0.35);
+      font-variant-numeric: tabular-nums;
+      animation: blink-countdown 1s ease-in-out infinite;
+    }
+
+    @keyframes blink-countdown {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .info-panel {
+      background: linear-gradient(90deg, rgba(7,25,42,0.98), rgba(13,48,57,0.98), rgba(7,25,42,0.98));
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 5px 10px;
+      min-height: 66px;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 3px;
+    }
+
+    .info-head {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      color: var(--gold);
+      font-size: clamp(0.62rem, 1.45vh, 0.85rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .connection-status { white-space: nowrap; color: var(--green-led); }
+    .connection-status.offline { color: var(--red-led); }
+
+    .ticker-row {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      border-top: 1px solid rgba(217,181,92,0.22);
+    }
+    .ticker-viewport { width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      white-space: nowrap;
+      will-change: transform;
+      animation: ticker-scroll 35s linear infinite;
+    }
+    .ticker-copy {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      padding-right: 72px;
+      white-space: nowrap;
+      gap: 12px;
+    }
+    .ticker-copy span { white-space: nowrap; }
+    .ticker-separator {
+      color: var(--gold);
+      font-weight: 800;
+      padding: 0 10px;
+    }
+    .ticker-quran-tamil {
+      color: #f4e5bd;
+      font-family: "Noto Sans Tamil", "Latha", sans-serif;
+      font-size: clamp(0.68rem, 1.65vh, 0.98rem);
+      font-weight: 700;
+    }
+    .ticker-reference {
+      color: var(--gold);
+      font-size: clamp(0.58rem, 1.2vh, 0.72rem);
+      font-weight: 800;
+    }
+    .ticker-announcement {
+      color: var(--green-led);
+      font-size: clamp(0.72rem, 1.9vh, 1.12rem);
+      font-weight: 800;
+    }
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
     }
 
     .footer-bar {
@@ -278,85 +370,64 @@
       color: var(--gold);
     }
 
-    /* Mobile & tablet adaptive overrides */
-    @media (max-width: 900px) {
+    @media (max-width: 900px) and (orientation: portrait) {
+      .screen { padding: 46px 12px 18px; gap: 12px; grid-template-rows: auto auto auto auto auto auto; }
+      .bismillah-row { gap: 8px; padding: 0; }
+      .landmark-icon { width: 28px; height: 28px; }
+      .status-row { grid-template-columns: 1fr; gap: 10px; }
+      .status-row .status-box:nth-child(2) { order: -1; }
+      .tables-grid { grid-template-columns: 1fr; gap: 12px; }
+      .table-card { padding: 10px; grid-template-rows: auto repeat(6, auto); }
+      .tbl-row { gap: 6px; padding: 8px 4px; }
+      .left-cols { grid-template-columns: 1.05fr 0.9fr 0.9fr 0.85fr; }
+      .right-cols { grid-template-columns: 1.15fr 0.95fr 0.85fr; }
+      .led-pill { font-size: 1rem; letter-spacing: 0.5px; padding: 6px 4px; border-radius: 8px; }
+      .label-en, .label-ta { font-size: 0.85rem; }
+      .tbl-head { font-size: 0.7rem; letter-spacing: 0.2px; }
+      .info-panel { min-height: 82px; padding: 8px; }
+      .footer-bar { font-size: 0.95rem; }
+    }
+
+    @media (max-width: 900px) and (orientation: landscape) {
+      html, body { height: 100%; min-height: 0; overflow: hidden; }
       .screen {
-        padding: 46px 12px 18px;
-        gap: 12px;
-        grid-template-rows: auto auto auto auto auto;
+        width: 100vw; height: 100vh; min-height: 0; padding: 3px 8px; gap: 3px;
+        grid-template-rows: 24px 42px 28px minmax(0, 1fr) 38px 20px;
+        align-content: stretch; overflow: hidden;
       }
-
-      .bismillah-row {
-        gap: 8px;
-        padding: 0;
-      }
-
-      .landmark-icon {
-        width: 28px;
-        height: 28px;
-      }
-
-      .status-row {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-
-      .status-row .status-box:nth-child(2) {
-        order: -1;
-      }
-
-      .tables-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-
+      .bismillah-row { gap: 8px; padding: 0 4px; }
+      .landmark-icon { width: 22px; height: 22px; }
+      .bismillah { font-size: clamp(1rem, 4vh, 1.5rem); line-height: 1; }
+      .status-row { grid-template-columns: 1fr 1.05fr 1fr; gap: 8px; }
+      .status-box { padding: 4px 6px; border-width: 1px; border-radius: 8px; }
+      .date-text { font-size: clamp(0.75rem, 2.2vh, 1.05rem); }
+      .clock-text { font-size: clamp(1.1rem, 4vh, 1.8rem); gap: 5px; letter-spacing: 1px; }
+      .countdown-box { min-height: 25px; padding: 3px 6px; gap: 9px; border-width: 1px; border-radius: 8px; }
+      .countdown-label, .countdown-caption { font-size: clamp(0.58rem, 1.65vh, 0.78rem); }
+      .countdown-prayer { font-size: clamp(0.7rem, 1.9vh, 0.95rem); }
+      .countdown-time { font-size: clamp(0.95rem, 2.7vh, 1.25rem); letter-spacing: 1px; }
+      .tables-grid { grid-template-columns: 1.15fr 1fr; gap: 8px; min-height: 0; }
       .table-card {
-        padding: 10px;
-        grid-template-rows: auto repeat(6, auto);
+        padding: 4px 5px; border-width: 1px; border-radius: 8px;
+        grid-template-rows: 22px repeat(6, minmax(0, 1fr));
+        min-height: 0; height: 100%; overflow: visible;
       }
-
-      .tbl-row {
-        gap: 6px;
-        padding: 8px 4px;
-      }
-
-      .left-cols {
-        grid-template-columns: 1.05fr 0.9fr 0.9fr 0.85fr;
-      }
-
-      .right-cols {
-        grid-template-columns: 1.15fr 0.95fr 0.85fr;
-      }
-
-      .led-pill {
-        font-size: 1rem;
-        letter-spacing: 0.5px;
-        padding: 6px 4px;
-        border-radius: 8px;
-      }
-
-      .label-en, .label-ta {
-        font-size: 0.85rem;
-      }
-
-      .tbl-head {
-        font-size: 0.7rem;
-        letter-spacing: 0.2px;
-      }
-
-      .announcement-bar.static-mode {
-        white-space: normal;
-        text-align: center;
-      }
-
-      .announcement-bar.static-mode .marquee-track {
-        white-space: normal;
-        font-size: 0.95rem;
-      }
-
-      .footer-bar {
-        font-size: 0.95rem;
-      }
+      .tbl-row { gap: 4px; padding: 1px 3px; border-radius: 5px; min-height: 0; line-height: 1.12; }
+      .left-cols { grid-template-columns: 1.15fr 1fr 1fr 1.05fr; }
+      .right-cols { grid-template-columns: 1.2fr 1.15fr 1fr; }
+      .tbl-head { font-size: clamp(0.58rem, 1.55vh, 0.78rem); padding-bottom: 2px; letter-spacing: 0; }
+      .label-en, .label-ta { font-size: clamp(0.68rem, 2.05vh, 0.95rem); line-height: 1.15; }
+      .label-en { gap: 3px; }
+      .next-tag { font-size: 0.5em; padding: 1px 3px; }
+      .label-sub { font-size: 0.58em; }
+      .led-pill { padding: 2px 3px; border-radius: 5px; font-size: clamp(0.75rem, 2.35vh, 1.05rem); letter-spacing: 0; }
+      .info-panel { min-height: 61px; padding: 3px 6px; border-width: 1px; border-radius: 7px; gap: 1px; }
+      .info-head { font-size: 0.55rem; }
+      .ticker-row { gap: 0; }
+      .ticker-quran-tamil { font-size: clamp(0.58rem, 1.55vh, 0.72rem); }
+      .ticker-reference { font-size: 0.48rem; }
+      .ticker-announcement { font-size: clamp(0.65rem, 1.8vh, 0.88rem); }
+      .footer-bar { padding: 3px 6px; border-width: 1px; border-radius: 7px; font-size: clamp(0.7rem, 2vh, 0.95rem); }
     }
   </style>
 </head>
@@ -397,6 +468,13 @@
       <div class="status-box"><div class="date-text" id="gregorianDateDisplay">--</div></div>
     </section>
 
+    <section class="countdown-box" aria-label="Time remaining until the next Iqamah">
+      <span class="countdown-label">NEXT IQAMAH</span>
+      <span class="countdown-prayer" id="countdownPrayer">--</span>
+      <span class="countdown-time" id="countdownTime" aria-live="off">--:--:--</span>
+      <span class="countdown-caption">TIME REMAINING</span>
+    </section>
+
     <section class="tables-grid">
       <div class="table-card" id="leftTable">
         <div class="tbl-row left-cols tbl-head">
@@ -416,8 +494,19 @@
       </div>
     </section>
 
-    <section class="announcement-bar static-mode" id="announcementBar">
-      <div class="marquee-track" id="announcementDisplay">ANNOUNCEMENTS &amp; NOTICES</div>
+    <section class="info-panel" id="infoPanel" aria-label="Mosque announcements and daily Quran Ayah">
+      <div class="info-head">
+        <span></span>
+        <span class="connection-status" id="connectionStatus">● NETWORK ONLINE</span>
+      </div>
+      <div class="ticker-row">
+        <div class="ticker-viewport" aria-label="Mosque announcements and daily Quran Ayah">
+          <div class="ticker-track" id="infoTickerTrack">
+            <span class="ticker-copy"><span class="ticker-announcement">தினசரி திருக்குர்ஆன் வசனம் மற்றும் மஸ்ஜித் அறிவிப்புகள்</span></span>
+            <span class="ticker-copy" aria-hidden="true"><span class="ticker-announcement">தினசரி திருக்குர்ஆன் வசனம் மற்றும் மஸ்ஜித் அறிவிப்புகள்</span></span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <footer class="footer-bar" id="footerDisplay">
@@ -451,6 +540,152 @@
       footer: "திப்பு சுல்தான் ஜாமியா மஸ்ஜித், ஆத்தூர் (சேலம்)"
     };
 
+    const QURAN_TRANSLATION_KEY = "tamil_omar";
+    const QURAN_TRANSLATION_VERSION = "1.0.3";
+    let dailyAyah = null;
+    let lastAnnouncementTickerText = "";
+    let announcementTickerMessage = "மஸ்ஜித் அறிவிப்புகள்";
+
+    function localDateKey(date) {
+      if (!date) date = new Date();
+      return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    }
+
+    function safeReadLocal(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+
+    function safeWriteLocal(key, value) {
+      try { localStorage.setItem(key, value); } catch (_) {}
+    }
+
+    async function loadDailyAyah() {
+      const today = localDateKey();
+      const cacheKey = "athoor_daily_ayah_" + today;
+      const cached = safeReadLocal(cacheKey);
+      if (cached) {
+        try {
+          dailyAyah = JSON.parse(cached);
+          renderInfoTicker();
+          return;
+        } catch (_) {}
+      }
+
+      try {
+        const randomResponse = await fetch("https://api.alquran.cloud/v1/ayah/random", { cache: "no-store" });
+        if (!randomResponse.ok) throw new Error("Random Ayah service unavailable");
+        const randomJson = await randomResponse.json();
+        const randomAyah = randomJson && randomJson.data;
+        if (!randomAyah || !randomAyah.surah || !randomAyah.numberInSurah) throw new Error("Invalid random Ayah response");
+
+        const surahNo = Number(randomAyah.surah.number);
+        const ayahNo = Number(randomAyah.numberInSurah);
+        const translationUrl = "https://quranenc.com/api/v1/translation/aya/" + QURAN_TRANSLATION_KEY + "/" + surahNo + "/" + ayahNo + "?without_footnotes_symbols=1";
+        const translationResponse = await fetch(translationUrl, { cache: "no-store" });
+        if (!translationResponse.ok) throw new Error("Tamil translation service unavailable");
+        const translationJson = await translationResponse.json();
+        const verse = translationJson && translationJson.result;
+        if (!verse || !verse.translation) throw new Error("Tamil translation not found");
+
+        dailyAyah = {
+          date: today,
+          tamil: verse.translation,
+          surah: surahNo,
+          ayah: ayahNo,
+          surahName: randomAyah.surah.englishName || randomAyah.surah.name || "Qur'an",
+          translationVersion: QURAN_TRANSLATION_VERSION
+        };
+        safeWriteLocal(cacheKey, JSON.stringify(dailyAyah));
+        safeWriteLocal("athoor_latest_daily_ayah", JSON.stringify(dailyAyah));
+        renderInfoTicker();
+      } catch (error) {
+        const last = safeReadLocal("athoor_latest_daily_ayah");
+        if (last) {
+          try {
+            dailyAyah = JSON.parse(last);
+            renderInfoTicker();
+            return;
+          } catch (_) {}
+        }
+        renderInfoTicker();
+      }
+    }
+
+    function fillInfoTicker(makeContent, speed) {
+      if (!speed) speed = 42;
+      const track = document.getElementById("infoTickerTrack");
+      if (!track) return;
+      track.innerHTML = "";
+      const first = document.createElement("span");
+      first.className = "ticker-copy";
+      makeContent(first);
+      const second = first.cloneNode(true);
+      second.setAttribute("aria-hidden", "true");
+      track.appendChild(first);
+      track.appendChild(second);
+      const firstWidth = first.getBoundingClientRect().width;
+      track.style.animationDuration = Math.max(22, Math.min(140, firstWidth / speed)) + "s";
+    }
+
+    function renderInfoTicker() {
+      fillInfoTicker(function (copy) {
+        // 1. Announcement scrolls first
+        const message = document.createElement("span");
+        message.className = "ticker-announcement";
+        message.textContent = announcementTickerMessage;
+        copy.appendChild(message);
+
+        // 2. Quran Ayah (Tamil meaning only) follows immediately in the same continuous line
+        if (dailyAyah) {
+          const sep = document.createElement("span");
+          sep.className = "ticker-separator";
+          sep.textContent = "•";
+          copy.appendChild(sep);
+
+          const tamil = document.createElement("span");
+          tamil.className = "ticker-quran-tamil";
+          tamil.lang = "ta";
+          tamil.textContent = dailyAyah.tamil;
+          copy.appendChild(tamil);
+
+          const reference = document.createElement("span");
+          reference.className = "ticker-reference";
+          reference.textContent = "(" + dailyAyah.surahName + " " + dailyAyah.surah + ":" + dailyAyah.ayah + ")";
+          copy.appendChild(reference);
+        }
+      });
+    }
+
+    function updateConnectionStatus() {
+      const el = document.getElementById("connectionStatus");
+      if (!el) return;
+      const online = navigator.onLine;
+      el.textContent = online ? "● NETWORK ONLINE" : "● NETWORK OFFLINE • CACHED";
+      el.classList.toggle("offline", !online);
+    }
+
+    function renderInfoRotator() {
+      const announcement = String(appData.announcement || "").trim();
+      const parts = [];
+      if (announcement && announcement !== "ANNOUNCEMENTS & NOTICES") parts.push(announcement);
+      else parts.push("மஸ்ஜித் அறிவிப்புகள்");
+
+      if (new Date().getDay() === 5) {
+        const jumah = appData.prayers.find(function (p) { return p.id === "JUMAH"; });
+        parts.push(jumah
+          ? "ஜும்ஆ முபாரக் • JUMU'AH MUBARAK • ADHAN " + jumah.azan + " " + (jumah.period || "") + " • IQAMAH " + jumah.iqamah + " " + (jumah.period || "") + " • Please arrive early"
+          : "ஜும்ஆ முபாரக் • JUMU'AH MUBARAK • Please arrive early");
+      }
+
+      const tickerText = parts.join("     •     ");
+      if (tickerText !== lastAnnouncementTickerText) {
+        lastAnnouncementTickerText = tickerText;
+        announcementTickerMessage = tickerText;
+        renderInfoTicker();
+      }
+      updateConnectionStatus();
+    }
+
     function toMinutes(timeStr, period) {
       const m = String(timeStr || "").trim().match(/^(\d{1,2}):(\d{2})$/);
       if (!m) return null;
@@ -461,19 +696,64 @@
       return h * 60 + min;
     }
 
-    function getNextIqamahIndex(now) {
-      const currentMins = now.getHours() * 60 + now.getMinutes();
-      const daily = appData.prayers.filter(p => p.id !== "JUMAH");
-      for (let i = 0; i < daily.length; i++) {
-        const iqMins = toMinutes(daily[i].iqamah, daily[i].period);
-        if (iqMins !== null && currentMins >= iqMins && daily[i + 1]) {
-          const nextMins = toMinutes(daily[i + 1].iqamah, daily[i + 1].period);
-          if (nextMins !== null && currentMins < nextMins) {
-            return appData.prayers.findIndex(item => item.id === daily[i + 1].id);
-          }
+    function getNextIqamahTarget(now) {
+      const daily = appData.prayers.filter(function (p) { return p.id !== "JUMAH"; });
+      let nearest = null;
+
+      daily.forEach(function (prayer) {
+        const iqamahMinutes = toMinutes(prayer.iqamah, prayer.period);
+        if (iqamahMinutes === null) return;
+
+        const target = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+          Math.floor(iqamahMinutes / 60),
+          iqamahMinutes % 60,
+          0,
+          0
+        );
+
+        if (target <= now) {
+          target.setDate(target.getDate() + 1);
         }
+
+        if (!nearest || target < nearest.target) {
+          nearest = {
+            id: prayer.id,
+            name: prayer.name,
+            target: target
+          };
+        }
+      });
+
+      return nearest;
+    }
+
+    function updateIqamahCountdown(now, nextTarget) {
+      const prayerEl = document.getElementById("countdownPrayer");
+      const timeEl = document.getElementById("countdownTime");
+
+      if (!nextTarget) {
+        prayerEl.textContent = "--";
+        timeEl.textContent = "--:--:--";
+        return;
       }
-      return 0;
+
+      const remainingSeconds = Math.max(
+        0,
+        Math.ceil((nextTarget.target.getTime() - now.getTime()) / 1000)
+      );
+
+      const hours = Math.floor(remainingSeconds / 3600);
+      const minutes = Math.floor((remainingSeconds % 3600) / 60);
+      const seconds = remainingSeconds % 60;
+
+      prayerEl.textContent = nextTarget.name;
+      timeEl.textContent =
+        String(hours).padStart(2, "0") + ":" +
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
     }
 
     function formatHijriWithoutAH(dateObj) {
@@ -482,7 +762,7 @@
         formatted = new Intl.DateTimeFormat("en-TN-u-ca-islamic-umalqura", {
           day: "numeric", month: "long", year: "numeric"
         }).format(dateObj);
-      } catch {
+      } catch (e) {
         formatted = new Intl.DateTimeFormat("en-u-ca-islamic", {
           day: "numeric", month: "long", year: "numeric"
         }).format(dateObj);
@@ -497,7 +777,7 @@
       const ampm = h >= 12 ? "PM" : "AM";
       h = h % 12 || 12;
 
-      document.getElementById("clockTimeDisplay").textContent = `${h}:${min}`;
+      document.getElementById("clockTimeDisplay").textContent = h + ":" + min;
       document.getElementById("clockAmpmDisplay").textContent = ampm;
 
       document.getElementById("gregorianDateDisplay").textContent =
@@ -507,8 +787,14 @@
       hijriDate.setDate(hijriDate.getDate() + Number(appData.hijriOffset || 0));
       document.getElementById("hijriDateDisplay").textContent = formatHijriWithoutAH(hijriDate);
 
-      const nextIdx = getNextIqamahIndex(now);
-      document.querySelectorAll("#leftTable .data-row").forEach((row, idx) => {
+      const nextTarget = getNextIqamahTarget(now);
+      const nextIdx = nextTarget
+        ? appData.prayers.findIndex(function (item) { return item.id === nextTarget.id; })
+        : -1;
+
+      updateIqamahCountdown(now, nextTarget);
+
+      document.querySelectorAll("#leftTable .data-row").forEach(function (row, idx) {
         const isNext = idx === nextIdx;
         row.classList.toggle("next-prayer", isNext);
         const tag = row.querySelector(".next-tag");
@@ -518,33 +804,31 @@
 
     function renderDisplay() {
       const left = document.getElementById("leftTable");
-      left.querySelectorAll(".data-row").forEach(el => el.remove());
-      appData.prayers.forEach(p => {
+      left.querySelectorAll(".data-row").forEach(function (el) { el.remove(); });
+      appData.prayers.forEach(function (p) {
         const row = document.createElement("div");
         row.className = "tbl-row left-cols data-row";
-        row.innerHTML = `
-          <div class="label-en"><span>${p.name}</span><span class="next-tag" style="display:none;">NEXT</span></div>
-          <div class="led-pill led-blue">${p.azan}</div>
-          <div class="led-pill iqamah-pill ${p.iqamahColor}">${p.iqamah}</div>
-          <div class="label-ta">${p.ta}</div>`;
+        row.innerHTML =
+          '<div class="label-en"><span>' + p.name + '</span><span class="next-tag" style="display:none;">NEXT</span></div>' +
+          '<div class="led-pill led-blue">' + p.azan + '</div>' +
+          '<div class="led-pill iqamah-pill ' + p.iqamahColor + '">' + p.iqamah + '</div>' +
+          '<div class="label-ta">' + p.ta + '</div>';
         left.appendChild(row);
       });
 
       const right = document.getElementById("rightTable");
-      right.querySelectorAll(".data-row").forEach(el => el.remove());
-      appData.others.forEach(o => {
+      right.querySelectorAll(".data-row").forEach(function (el) { el.remove(); });
+      appData.others.forEach(function (o) {
         const row = document.createElement("div");
         row.className = "tbl-row right-cols data-row";
-        row.innerHTML = `
-          <div class="label-en">${o.name}${o.sub ? `<span class="label-sub">${o.sub}</span>` : ""}</div>
-          <div class="led-pill ${o.color}">${o.time}</div>
-          <div class="label-ta">${o.ta}</div>`;
+        row.innerHTML =
+          '<div class="label-en">' + o.name + (o.sub ? '<span class="label-sub">' + o.sub + '</span>' : '') + '</div>' +
+          '<div class="led-pill ' + o.color + '">' + o.time + '</div>' +
+          '<div class="label-ta">' + o.ta + '</div>';
         right.appendChild(row);
       });
 
-      const annBar = document.getElementById("announcementBar");
-      document.getElementById("announcementDisplay").textContent = appData.announcement || "ANNOUNCEMENTS & NOTICES";
-      annBar.classList.toggle("static-mode", !appData.scrollAnnouncement);
+      renderInfoRotator();
       document.getElementById("footerDisplay").textContent = appData.footer;
 
       updateClockAndDates();
@@ -556,13 +840,13 @@
         const res = await fetch(SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" });
         const remote = await res.json();
 
-        appData.prayers.forEach(p => {
+        appData.prayers.forEach(function (p) {
           if (remote[p.id]) {
             if (remote[p.id].azan) p.azan = remote[p.id].azan;
             if (remote[p.id].iqamah) p.iqamah = remote[p.id].iqamah;
           }
         });
-        appData.others.forEach(o => {
+        appData.others.forEach(function (o) {
           if (remote[o.id] && remote[o.id].azan) o.time = remote[o.id].azan;
         });
         if (remote.ANNOUNCEMENT) appData.announcement = remote.ANNOUNCEMENT.azan;
@@ -571,42 +855,47 @@
         if (remote.FOOTER && remote.FOOTER.azan) appData.footer = remote.FOOTER.azan;
 
         renderDisplay();
-      } catch (e) {
-        // Keep displaying last known timings if offline
-      }
+      } catch (e) {}
     }
 
-    document.getElementById("fullscreenBtn").addEventListener("click", () => {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-      else document.exitFullscreen?.();
+    document.getElementById("fullscreenBtn").addEventListener("click", function () {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
     });
-    document.addEventListener("keydown", e => {
+    document.addEventListener("keydown", function (e) {
       if (e.key.toLowerCase() === "f") document.getElementById("fullscreenBtn").click();
     });
 
-    // Auto-hide mouse cursor after 3 seconds of inactivity
     let cursorTimer;
     function resetCursor() {
       document.body.style.cursor = "default";
       clearTimeout(cursorTimer);
-      cursorTimer = setTimeout(() => {
+      cursorTimer = setTimeout(function () {
         document.body.style.cursor = "none";
       }, 3000);
     }
-    ["mousemove", "mousedown", "keydown", "touchstart"].forEach(evt =>
-      document.addEventListener(evt, resetCursor, { passive: true })
-    );
+    ["mousemove", "mousedown", "keydown", "touchstart"].forEach(function (evt) {
+      document.addEventListener(evt, resetCursor, { passive: true });
+    });
     resetCursor();
 
-    window.addEventListener("online", () => syncFromSheet());
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) syncFromSheet();
+    window.addEventListener("online", function () { updateConnectionStatus(); syncFromSheet(); loadDailyAyah(); });
+    window.addEventListener("offline", updateConnectionStatus);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) { syncFromSheet(); loadDailyAyah(); updateConnectionStatus(); }
     });
 
     renderDisplay();
+    updateConnectionStatus();
+    loadDailyAyah();
     syncFromSheet();
     setInterval(updateClockAndDates, 1000);
     setInterval(syncFromSheet, 10000);
+    setInterval(loadDailyAyah, 60 * 60 * 1000);
   </script>
 </body>
 </html>
+```[cite: 1]
