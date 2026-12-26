@@ -41,7 +41,7 @@
     .screen {
       width: 100%;
       min-height: 100vh;
-      padding: 1.6vh 2.2vw 1.8vh;
+      padding: 1.4vh 2.2vw 1.8vh;
       display: grid;
       grid-template-rows: auto auto 1fr auto auto;
       gap: 1.5vh;
@@ -77,14 +77,49 @@
       cursor: pointer;
     }
 
+    /* Bismillah row with Makkah & Madinah icons */
+    .bismillah-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 4px 12px 0;
+    }
+
+    .landmark-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold);
+      background: linear-gradient(180deg, rgba(16, 42, 68, 0.75), rgba(7, 22, 38, 0.85));
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      padding: 6px 12px;
+      box-shadow: 0 0 14px rgba(217, 181, 92, 0.14);
+    }
+
+    .landmark-icon {
+      width: clamp(28px, 4.4vh, 46px);
+      height: clamp(28px, 4.4vh, 46px);
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(217, 181, 92, 0.35));
+    }
+
+    .landmark-label {
+      font-size: clamp(0.72rem, 1.5vh, 1.05rem);
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
     .bismillah {
       text-align: center;
-      font-size: clamp(1.85rem, 5.2vh, 4.4rem);
+      font-size: clamp(1.75rem, 5.1vh, 4.3rem);
       color: var(--gold);
       font-family: "Traditional Arabic", "Amiri", "Scheherazade New", "Times New Roman", serif;
-      line-height: 1.2;
+      line-height: 1.15;
       text-shadow: 0 2px 18px rgba(217, 181, 92, 0.28);
-      padding-top: 4px;
     }
 
     .status-row {
@@ -271,6 +306,25 @@
         grid-template-rows: auto auto auto auto auto;
       }
 
+      .bismillah-row {
+        gap: 8px;
+        padding: 0;
+      }
+
+      .landmark-badge {
+        padding: 5px 8px;
+        gap: 5px;
+      }
+
+      .landmark-label {
+        display: none;
+      }
+
+      .landmark-icon {
+        width: 28px;
+        height: 28px;
+      }
+
       .status-row {
         grid-template-columns: 1fr;
         gap: 10px;
@@ -341,7 +395,33 @@
   </div>
 
   <main class="screen">
-    <div class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+    <div class="bismillah-row">
+      <div class="landmark-badge" title="Makkah Al-Mukarramah">
+        <!-- Kaaba / Makkah SVG -->
+        <svg class="landmark-icon" viewBox="0 0 64 64" fill="none" aria-label="Makkah">
+          <path d="M12 22L32 12L52 22V52H12V22Z" stroke="#d9b55c" stroke-width="2.5" fill="rgba(217,181,92,0.12)" />
+          <path d="M12 22L32 30L52 22" stroke="#d9b55c" stroke-width="2.2" />
+          <line x1="12" y1="27" x2="52" y2="27" stroke="#d9b55c" stroke-width="2.2" />
+          <rect x="27" y="34" width="10" height="18" rx="1.5" stroke="#d9b55c" stroke-width="2" fill="rgba(217,181,92,0.22)" />
+        </svg>
+        <span class="landmark-label">Makkah</span>
+      </div>
+
+      <div class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+
+      <div class="landmark-badge" title="Madinah Al-Munawwarah">
+        <!-- Green Dome / Madinah SVG -->
+        <svg class="landmark-icon" viewBox="0 0 64 64" fill="none" aria-label="Madinah">
+          <path d="M32 7V14" stroke="#49e88a" stroke-width="2.4" stroke-linecap="round" />
+          <circle cx="32" cy="6.5" r="2" fill="#49e88a" />
+          <path d="M19 34C19 23.5 25 16 32 16C39 16 45 23.5 45 34H19Z" fill="rgba(73,232,138,0.28)" stroke="#49e88a" stroke-width="2.2" />
+          <rect x="11" y="34" width="42" height="18" rx="2" stroke="#d9b55c" stroke-width="2.2" fill="rgba(217,181,92,0.1)" />
+          <path d="M18 52V43C18 40.5 22 40.5 22 43V52M42 52V43C42 40.5 46 40.5 46 43V52" stroke="#d9b55c" stroke-width="2" />
+          <path d="M28 52V45C28 42.5 36 42.5 36 45V52" stroke="#d9b55c" stroke-width="2" />
+        </svg>
+        <span class="landmark-label">Madinah</span>
+      </div>
+    </div>
 
     <section class="status-row">
       <div class="status-box"><div class="date-text" id="hijriDateDisplay">--</div></div>
@@ -433,6 +513,20 @@
       return 0;
     }
 
+    function formatHijriWithoutAH(dateObj) {
+      let formatted = "";
+      try {
+        formatted = new Intl.DateTimeFormat("en-TN-u-ca-islamic-umalqura", {
+          day: "numeric", month: "long", year: "numeric"
+        }).format(dateObj);
+      } catch {
+        formatted = new Intl.DateTimeFormat("en-u-ca-islamic", {
+          day: "numeric", month: "long", year: "numeric"
+        }).format(dateObj);
+      }
+      return formatted.replace(/\s*(AH|Anno Hegirae)\s*$/i, "").trim();
+    }
+
     function updateClockAndDates() {
       const now = new Date();
       let h = now.getHours();
@@ -448,13 +542,7 @@
 
       const hijriDate = new Date(now);
       hijriDate.setDate(hijriDate.getDate() + Number(appData.hijriOffset || 0));
-      try {
-        document.getElementById("hijriDateDisplay").textContent =
-          new Intl.DateTimeFormat("en-TN-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(hijriDate);
-      } catch {
-        document.getElementById("hijriDateDisplay").textContent =
-          new Intl.DateTimeFormat("en-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }).format(hijriDate);
-      }
+      document.getElementById("hijriDateDisplay").textContent = formatHijriWithoutAH(hijriDate);
 
       const nextIdx = getNextIqamahIndex(now);
       document.querySelectorAll("#leftTable .data-row").forEach((row, idx) => {
@@ -502,7 +590,7 @@
     async function syncFromSheet() {
       if (!SCRIPT_URL.startsWith("http")) return;
       try {
-        const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
+        const res = await fetch(SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" });
         const remote = await res.json();
 
         appData.prayers.forEach(p => {
@@ -531,6 +619,25 @@
     });
     document.addEventListener("keydown", e => {
       if (e.key.toLowerCase() === "f") document.getElementById("fullscreenBtn").click();
+    });
+
+    // Auto-hide mouse cursor after 3 seconds of inactivity
+    let cursorTimer;
+    function resetCursor() {
+      document.body.style.cursor = "default";
+      clearTimeout(cursorTimer);
+      cursorTimer = setTimeout(() => {
+        document.body.style.cursor = "none";
+      }, 3000);
+    }
+    ["mousemove", "mousedown", "keydown", "touchstart"].forEach(evt =>
+      document.addEventListener(evt, resetCursor, { passive: true })
+    );
+    resetCursor();
+
+    window.addEventListener("online", () => syncFromSheet());
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncFromSheet();
     });
 
     renderDisplay();
