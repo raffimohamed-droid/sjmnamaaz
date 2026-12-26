@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thippu Sulthan Jamia Masjid - LED Display</title>
+  <style>
+    :root {
+      --bg-dark: #061423;
+      --gold: #d9b55c;
+      --gold-soft: rgba(217, 181, 92, 0.45);
+      --blue-led: #5bc8ff;
+      --green-led: #49e88a;
+      --amber-led: #ffbe3b;
+      --red-led: #ff5c4d;
+      --white-led: #f4f7fb;
+      --text-main: #eef3f8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(28, 72, 110, 0.45) 0%, transparent 55%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 36px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 36px);
+      color: var(--text-main);
+      font-family: "Segoe UI", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+    }
+
+    .screen {
+      width: 100vw;
+      height: 100vh;
+      padding: 1.6vh 2.2vw 1.8vh;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto auto;
+      gap: 1.5vh;
+    }
+
+    .top-controls {
+      position: fixed;
+      top: 1.4vh;
+      right: 1.6vw;
+      display: flex;
+      gap: 8px;
+      z-index: 20;
+      opacity: 0.35;
+      transition: opacity 0.2s ease;
+    }
+    .top-controls:hover { opacity: 1; }
+
+    .ctrl-btn {
+      background: rgba(12, 34, 56, 0.9);
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bismillah {
+      text-align: center;
+      font-size: clamp(2.2rem, 5.2vh, 4.4rem);
+      color: var(--gold);
+      font-family: "Traditional Arabic", "Amiri", "Scheherazade New", "Times New Roman", serif;
+      line-height: 1.15;
+      text-shadow: 0 2px 18px rgba(217, 181, 92, 0.28);
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr 1fr;
+      gap: 1.6vw;
+    }
+
+    .status-box {
+      background: linear-gradient(180deg, rgba(16, 42, 68, 0.92), rgba(7, 22, 38, 0.95));
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 1.2vh 1.6vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 0 18px rgba(217, 181, 92, 0.14), inset 0 0 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .date-text {
+      font-size: clamp(1.3rem, 3.2vh, 2.5rem);
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .clock-text {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: clamp(2rem, 5.1vh, 4.1rem);
+      font-weight: 800;
+      color: var(--white-led);
+      letter-spacing: 2px;
+      text-shadow: 0 0 16px rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .clock-ampm { font-size: 0.48em; letter-spacing: 1px; }
+
+    .tables-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.8vw;
+      min-height: 0;
+    }
+
+    .table-card {
+      background: rgba(8, 25, 42, 0.88);
+      border: 2px solid rgba(114, 162, 200, 0.45);
+      border-radius: 16px;
+      padding: 1.2vh 1.4vw;
+      display: grid;
+      grid-template-rows: auto repeat(6, 1fr);
+      min-height: 0;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .tbl-row {
+      display: grid;
+      align-items: center;
+      border-bottom: 1px solid rgba(130, 175, 210, 0.25);
+      padding: 0.35vh 0.5vw;
+      gap: 0.9vw;
+      border-radius: 10px;
+    }
+    .tbl-row:last-child { border-bottom: none; }
+
+    .tbl-row.next-prayer {
+      background: rgba(217, 181, 92, 0.14);
+      box-shadow: inset 0 0 0 2px var(--gold), 0 0 18px rgba(217, 181, 92, 0.25);
+    }
+
+    .left-cols { grid-template-columns: 1.15fr 1fr 1fr 1.05fr; }
+    .right-cols { grid-template-columns: 1.2fr 1.15fr 1fr; }
+
+    .tbl-head {
+      font-size: clamp(0.85rem, 1.95vh, 1.4rem);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding-bottom: 0.8vh;
+    }
+    .tbl-head .center { text-align: center; }
+    .tbl-head .tamil-head { text-align: right; color: var(--gold); font-size: 0.95em; letter-spacing: 0; }
+
+    .label-en {
+      font-size: clamp(1.08rem, 2.8vh, 2.1rem);
+      font-weight: 700;
+      color: var(--white-led);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .next-tag {
+      font-size: 0.52em;
+      font-weight: 800;
+      background: var(--gold);
+      color: #061423;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .label-sub { font-size: 0.62em; font-weight: 600; color: var(--gold); }
+
+    .led-pill {
+      background: rgba(3, 12, 22, 0.92);
+      border-radius: 10px;
+      padding: 0.45vh 0.6vw;
+      text-align: center;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: clamp(1.45rem, 4vh, 3.2rem);
+      font-weight: 800;
+      letter-spacing: 2px;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.75);
+      border: 1px solid transparent;
+    }
+
+    .next-prayer .iqamah-pill {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(217, 181, 92, 0.65), inset 0 0 10px rgba(217, 181, 92, 0.25);
+    }
+
+    .led-blue { color: var(--blue-led); text-shadow: 0 0 12px rgba(91, 200, 255, 0.45); }
+    .led-green { color: var(--green-led); text-shadow: 0 0 12px rgba(73, 232, 138, 0.45); }
+    .led-amber { color: var(--amber-led); text-shadow: 0 0 14px rgba(255, 190, 59, 0.55); }
+    .led-red { color: var(--red-led); text-shadow: 0 0 12px rgba(255, 92, 77, 0.45); }
+    .led-white { color: var(--white-led); text-shadow: 0 0 12px rgba(255, 255, 255, 0.4); }
+
+    .label-ta {
+      text-align: right;
+      font-size: clamp(1.05rem, 2.5vh, 1.95rem);
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .announcement-bar {
+      background: linear-gradient(90deg, rgba(10,30,50,0.95), rgba(18,48,76,0.95), rgba(10,30,50,0.95));
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 1vh 1.4vw;
+      overflow: hidden;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: clamp(1.1rem, 2.7vh, 2rem);
+      font-weight: 700;
+      color: var(--gold);
+      animation: scroll-left 22s linear infinite;
+    }
+
+    .announcement-bar.static-mode { justify-content: center; }
+    .announcement-bar.static-mode .marquee-track { padding-left: 0; animation: none; }
+
+    @keyframes scroll-left {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .footer-bar {
+      background: rgba(7, 22, 38, 0.94);
+      border: 2px solid var(--gold-soft);
+      border-radius: 12px;
+      padding: 0.95vh 1.4vw;
+      text-align: center;
+      font-size: clamp(1.1rem, 2.8vh, 2.1rem);
+      font-weight: 700;
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <div class="top-controls">
+    <button class="ctrl-btn" id="fullscreenBtn" title="Shortcut: F">⛶ Fullscreen</button>
+  </div>
+
+  <main class="screen">
+    <div class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+
+    <section class="status-row">
+      <div class="status-box"><div class="date-text" id="hijriDateDisplay">--</div></div>
+      <div class="status-box">
+        <div class="clock-text">
+          <span id="clockTimeDisplay">--:--</span>
+          <span class="clock-ampm" id="clockAmpmDisplay">--</span>
+        </div>
+      </div>
+      <div class="status-box"><div class="date-text" id="gregorianDateDisplay">--</div></div>
+    </section>
+
+    <section class="tables-grid">
+      <div class="table-card" id="leftTable">
+        <div class="tbl-row left-cols tbl-head">
+          <div></div>
+          <div class="center">AZAN</div>
+          <div class="center">IQAMAH</div>
+          <div class="tamil-head">தொழுகை</div>
+        </div>
+      </div>
+
+      <div class="table-card" id="rightTable">
+        <div class="tbl-row right-cols tbl-head">
+          <div></div>
+          <div class="center">TIME</div>
+          <div class="tamil-head">நேரம்</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="announcement-bar static-mode" id="announcementBar">
+      <div class="marquee-track" id="announcementDisplay">ANNOUNCEMENTS &amp; NOTICES</div>
+    </section>
+
+    <footer class="footer-bar" id="footerDisplay">
+      திப்பு சுல்தான் ஜாமியா மஸ்ஜித், ஆத்தூர் (சேலம்)
+    </footer>
+  </main>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyz0kl9jDbZpSBAB5PnteZ2SYnaDMTfYtkzCnteC-m3obJpzrJuCF3Sr13FQAS3iB16jw/exec";
+
+    let appData = {
+      prayers: [
+        { id: "FAJR",   name: "FAJR",   ta: "ஃபஜ்ர்",  azan: "6:10",  iqamah: "6:15",  iqamahColor: "led-green", period: "AM" },
+        { id: "ZUHAR",  name: "ZUHAR",  ta: "லுஹர்",   azan: "1:30",  iqamah: "1:35",  iqamahColor: "led-green", period: "PM" },
+        { id: "ASR",    name: "ASR",    ta: "அஸ்ர்",    azan: "4:55",  iqamah: "5:00",  iqamahColor: "led-green", period: "PM" },
+        { id: "MAGRIB", name: "MAGRIB", ta: "மக்ரிப்",  azan: "6:06",  iqamah: "6:08",  iqamahColor: "led-green", period: "PM" },
+        { id: "ISHA",   name: "ISHA'",  ta: "இஷா",     azan: "7:45",  iqamah: "7:50",  iqamahColor: "led-amber", period: "PM" },
+        { id: "JUMAH",  name: "JUM'AH", ta: "ஜும்ஆ",    azan: "12:40", iqamah: "12:45", iqamahColor: "led-white", period: "PM" }
+      ],
+      others: [
+        { id: "TULU",     name: "TULU'",    sub: "start", ta: "துலுஉ",  time: "6:41",  color: "led-red" },
+        { id: "ZAWAL",    name: "ZAWAL",    sub: "end",   ta: "ஜவால்",  time: "12:22", color: "led-red" },
+        { id: "GURUB",    name: "GURUB",    sub: "end",   ta: "குரூப்",  time: "6:03",  color: "led-red" },
+        { id: "SAHR",     name: "SAHR",     sub: "",      ta: "சஹர்",   time: "5:27",  color: "led-green" },
+        { id: "IFTAR",    name: "IFTAR",    sub: "",      ta: "இஃப்தார்", time: "6:03",  color: "led-green" },
+        { id: "TOMORROW", name: "TOMORROW", sub: "",      ta: "நாளை",   time: "6:15",  color: "led-green" }
+      ],
+      announcement: "ANNOUNCEMENTS & NOTICES",
+      scrollAnnouncement: false,
+      hijriOffset: 0,
+      footer: "திப்பு சுல்தான் ஜாமியா மஸ்ஜித், ஆத்தூர் (சேலம்)"
+    };
+
+    function toMinutes(timeStr, period) {
+      const m = String(timeStr || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+      let h = Number(m[1]), min = Number(m[2]);
+      if (min > 59 || h < 1 || h > 12) return null;
+      if (period === "PM" && h !== 12) h += 12;
+      if (period === "AM" && h === 12) h = 0;
+      return h * 60 + min;
+    }
+
+    function getNextIqamahIndex(now) {
+      const currentMins = now.getHours() * 60 + now.getMinutes();
+      const daily = appData.prayers.filter(p => p.id !== "JUMAH");
+      for (let i = 0; i < daily.length; i++) {
+        const iqMins = toMinutes(daily[i].iqamah, daily[i].period);
+        if (iqMins !== null && currentMins >= iqMins && daily[i + 1]) {
+          const nextMins = toMinutes(daily[i + 1].iqamah, daily[i + 1].period);
+          if (nextMins !== null && currentMins < nextMins) {
+            return appData.prayers.findIndex(item => item.id === daily[i + 1].id);
+          }
+        }
+      }
+      return 0;
+    }
+
+    function updateClockAndDates() {
+      const now = new Date();
+      let h = now.getHours();
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+
+      document.getElementById("clockTimeDisplay").textContent = `${h}:${min}`;
+      document.getElementById("clockAmpmDisplay").textContent = ampm;
+
+      document.getElementById("gregorianDateDisplay").textContent =
+        new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(now);
+
+      const hijriDate = new Date(now);
+      hijriDate.setDate(hijriDate.getDate() + Number(appData.hijriOffset || 0));
+      try {
+        document.getElementById("hijriDateDisplay").textContent =
+          new Intl.DateTimeFormat("en-TN-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(hijriDate);
+      } catch {
+        document.getElementById("hijriDateDisplay").textContent =
+          new Intl.DateTimeFormat("en-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }).format(hijriDate);
+      }
+
+      const nextIdx = getNextIqamahIndex(now);
+      document.querySelectorAll("#leftTable .data-row").forEach((row, idx) => {
+        const isNext = idx === nextIdx;
+        row.classList.toggle("next-prayer", isNext);
+        const tag = row.querySelector(".next-tag");
+        if (tag) tag.style.display = isNext ? "inline-block" : "none";
+      });
+    }
+
+    function renderDisplay() {
+      const left = document.getElementById("leftTable");
+      left.querySelectorAll(".data-row").forEach(el => el.remove());
+      appData.prayers.forEach(p => {
+        const row = document.createElement("div");
+        row.className = "tbl-row left-cols data-row";
+        row.innerHTML = `
+          <div class="label-en"><span>${p.name}</span><span class="next-tag" style="display:none;">NEXT</span></div>
+          <div class="led-pill led-blue">${p.azan}</div>
+          <div class="led-pill iqamah-pill ${p.iqamahColor}">${p.iqamah}</div>
+          <div class="label-ta">${p.ta}</div>`;
+        left.appendChild(row);
+      });
+
+      const right = document.getElementById("rightTable");
+      right.querySelectorAll(".data-row").forEach(el => el.remove());
+      appData.others.forEach(o => {
+        const row = document.createElement("div");
+        row.className = "tbl-row right-cols data-row";
+        row.innerHTML = `
+          <div class="label-en">${o.name}${o.sub ? `<span class="label-sub">${o.sub}</span>` : ""}</div>
+          <div class="led-pill ${o.color}">${o.time}</div>
+          <div class="label-ta">${o.ta}</div>`;
+        right.appendChild(row);
+      });
+
+      const annBar = document.getElementById("announcementBar");
+      document.getElementById("announcementDisplay").textContent = appData.announcement || "ANNOUNCEMENTS & NOTICES";
+      annBar.classList.toggle("static-mode", !appData.scrollAnnouncement);
+      document.getElementById("footerDisplay").textContent = appData.footer;
+
+      updateClockAndDates();
+    }
+
+    async function syncFromSheet() {
+      if (!SCRIPT_URL.startsWith("http")) return;
+      try {
+        const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
+        const remote = await res.json();
+
+        appData.prayers.forEach(p => {
+          if (remote[p.id]) {
+            if (remote[p.id].azan) p.azan = remote[p.id].azan;
+            if (remote[p.id].iqamah) p.iqamah = remote[p.id].iqamah;
+          }
+        });
+        appData.others.forEach(o => {
+          if (remote[o.id] && remote[o.id].azan) o.time = remote[o.id].azan;
+        });
+        if (remote.ANNOUNCEMENT) appData.announcement = remote.ANNOUNCEMENT.azan;
+        if (remote.SCROLL) appData.scrollAnnouncement = String(remote.SCROLL.azan).toUpperCase() === "TRUE";
+        if (remote.HIJRI_OFFSET) appData.hijriOffset = Number(remote.HIJRI_OFFSET.azan || 0);
+        if (remote.FOOTER && remote.FOOTER.azan) appData.footer = remote.FOOTER.azan;
+
+        renderDisplay();
+      } catch (e) {
+        // Keep displaying last known timings if offline
+      }
+    }
+
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key.toLowerCase() === "f") document.getElementById("fullscreenBtn").click();
+    });
+
+    renderDisplay();
+    syncFromSheet();
+    setInterval(updateClockAndDates, 1000);
+    setInterval(syncFromSheet, 60000);
+  </script>
+</body>
+</html>
