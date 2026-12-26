@@ -21,8 +21,7 @@
 
     html, body {
       width: 100%;
-      height: 100%;
-      overflow: hidden;
+      min-height: 100%;
       background-color: var(--bg-dark);
       background-image:
         radial-gradient(circle at 50% 0%, rgba(28, 72, 110, 0.45) 0%, transparent 55%),
@@ -32,29 +31,43 @@
       font-family: "Segoe UI", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
     }
 
+    @media (min-width: 901px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+    }
+
     .screen {
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      min-height: 100vh;
       padding: 1.6vh 2.2vw 1.8vh;
       display: grid;
       grid-template-rows: auto auto 1fr auto auto;
       gap: 1.5vh;
     }
 
+    @media (min-width: 901px) {
+      .screen {
+        width: 100vw;
+        height: 100vh;
+      }
+    }
+
     .top-controls {
       position: fixed;
-      top: 1.4vh;
-      right: 1.6vw;
+      top: 12px;
+      right: 14px;
       display: flex;
       gap: 8px;
       z-index: 20;
-      opacity: 0.35;
+      opacity: 0.7;
       transition: opacity 0.2s ease;
     }
     .top-controls:hover { opacity: 1; }
 
     .ctrl-btn {
-      background: rgba(12, 34, 56, 0.9);
+      background: rgba(12, 34, 56, 0.94);
       border: 1px solid var(--gold-soft);
       color: var(--gold);
       border-radius: 8px;
@@ -66,11 +79,12 @@
 
     .bismillah {
       text-align: center;
-      font-size: clamp(2.2rem, 5.2vh, 4.4rem);
+      font-size: clamp(1.85rem, 5.2vh, 4.4rem);
       color: var(--gold);
       font-family: "Traditional Arabic", "Amiri", "Scheherazade New", "Times New Roman", serif;
-      line-height: 1.15;
+      line-height: 1.2;
       text-shadow: 0 2px 18px rgba(217, 181, 92, 0.28);
+      padding-top: 4px;
     }
 
     .status-row {
@@ -83,7 +97,7 @@
       background: linear-gradient(180deg, rgba(16, 42, 68, 0.92), rgba(7, 22, 38, 0.95));
       border: 2px solid var(--gold);
       border-radius: 14px;
-      padding: 1.2vh 1.6vw;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -92,14 +106,14 @@
     }
 
     .date-text {
-      font-size: clamp(1.3rem, 3.2vh, 2.5rem);
+      font-size: clamp(1.05rem, 3.2vh, 2.5rem);
       font-weight: 700;
       color: var(--gold);
     }
 
     .clock-text {
       font-family: "Consolas", "Courier New", monospace;
-      font-size: clamp(2rem, 5.1vh, 4.1rem);
+      font-size: clamp(1.8rem, 5.1vh, 4.1rem);
       font-weight: 800;
       color: var(--white-led);
       letter-spacing: 2px;
@@ -122,7 +136,7 @@
       background: rgba(8, 25, 42, 0.88);
       border: 2px solid rgba(114, 162, 200, 0.45);
       border-radius: 16px;
-      padding: 1.2vh 1.4vw;
+      padding: 12px 14px;
       display: grid;
       grid-template-rows: auto repeat(6, 1fr);
       min-height: 0;
@@ -133,8 +147,8 @@
       display: grid;
       align-items: center;
       border-bottom: 1px solid rgba(130, 175, 210, 0.25);
-      padding: 0.35vh 0.5vw;
-      gap: 0.9vw;
+      padding: 6px 8px;
+      gap: 10px;
       border-radius: 10px;
     }
     .tbl-row:last-child { border-bottom: none; }
@@ -148,17 +162,17 @@
     .right-cols { grid-template-columns: 1.2fr 1.15fr 1fr; }
 
     .tbl-head {
-      font-size: clamp(0.85rem, 1.95vh, 1.4rem);
+      font-size: clamp(0.75rem, 1.95vh, 1.4rem);
       font-weight: 700;
       letter-spacing: 0.8px;
       text-transform: uppercase;
-      padding-bottom: 0.8vh;
+      padding-bottom: 8px;
     }
     .tbl-head .center { text-align: center; }
     .tbl-head .tamil-head { text-align: right; color: var(--gold); font-size: 0.95em; letter-spacing: 0; }
 
     .label-en {
-      font-size: clamp(1.08rem, 2.8vh, 2.1rem);
+      font-size: clamp(0.95rem, 2.8vh, 2.1rem);
       font-weight: 700;
       color: var(--white-led);
       display: flex;
@@ -168,7 +182,7 @@
     }
 
     .next-tag {
-      font-size: 0.52em;
+      font-size: 0.55em;
       font-weight: 800;
       background: var(--gold);
       color: #061423;
@@ -176,19 +190,20 @@
       border-radius: 5px;
     }
 
-    .label-sub { font-size: 0.62em; font-weight: 600; color: var(--gold); }
+    .label-sub { font-size: 0.65em; font-weight: 600; color: var(--gold); }
 
     .led-pill {
       background: rgba(3, 12, 22, 0.92);
       border-radius: 10px;
-      padding: 0.45vh 0.6vw;
+      padding: 6px 8px;
       text-align: center;
       font-family: "Consolas", "Courier New", monospace;
-      font-size: clamp(1.45rem, 4vh, 3.2rem);
+      font-size: clamp(1.15rem, 4vh, 3.2rem);
       font-weight: 800;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.75);
       border: 1px solid transparent;
+      white-space: nowrap;
     }
 
     .next-prayer .iqamah-pill {
@@ -204,7 +219,7 @@
 
     .label-ta {
       text-align: right;
-      font-size: clamp(1.05rem, 2.5vh, 1.95rem);
+      font-size: clamp(0.92rem, 2.5vh, 1.95rem);
       font-weight: 700;
       color: var(--gold);
     }
@@ -213,7 +228,7 @@
       background: linear-gradient(90deg, rgba(10,30,50,0.95), rgba(18,48,76,0.95), rgba(10,30,50,0.95));
       border: 2px solid var(--gold);
       border-radius: 12px;
-      padding: 1vh 1.4vw;
+      padding: 10px 14px;
       overflow: hidden;
       white-space: nowrap;
       display: flex;
@@ -223,7 +238,7 @@
     .marquee-track {
       display: inline-block;
       padding-left: 100%;
-      font-size: clamp(1.1rem, 2.7vh, 2rem);
+      font-size: clamp(1rem, 2.7vh, 2rem);
       font-weight: 700;
       color: var(--gold);
       animation: scroll-left 22s linear infinite;
@@ -241,11 +256,82 @@
       background: rgba(7, 22, 38, 0.94);
       border: 2px solid var(--gold-soft);
       border-radius: 12px;
-      padding: 0.95vh 1.4vw;
+      padding: 10px 14px;
       text-align: center;
-      font-size: clamp(1.1rem, 2.8vh, 2.1rem);
+      font-size: clamp(1rem, 2.8vh, 2.1rem);
       font-weight: 700;
       color: var(--gold);
+    }
+
+    /* Mobile & tablet adaptive overrides */
+    @media (max-width: 900px) {
+      .screen {
+        padding: 46px 12px 18px;
+        gap: 12px;
+        grid-template-rows: auto auto auto auto auto;
+      }
+
+      .status-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .status-row .status-box:nth-child(2) {
+        order: -1;
+      }
+
+      .tables-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .table-card {
+        padding: 10px;
+        grid-template-rows: auto repeat(6, auto);
+      }
+
+      .tbl-row {
+        gap: 6px;
+        padding: 8px 4px;
+      }
+
+      .left-cols {
+        grid-template-columns: 1.05fr 0.9fr 0.9fr 0.85fr;
+      }
+
+      .right-cols {
+        grid-template-columns: 1.15fr 0.95fr 0.85fr;
+      }
+
+      .led-pill {
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+        padding: 6px 4px;
+        border-radius: 8px;
+      }
+
+      .label-en, .label-ta {
+        font-size: 0.85rem;
+      }
+
+      .tbl-head {
+        font-size: 0.7rem;
+        letter-spacing: 0.2px;
+      }
+
+      .announcement-bar.static-mode {
+        white-space: normal;
+        text-align: center;
+      }
+
+      .announcement-bar.static-mode .marquee-track {
+        white-space: normal;
+        font-size: 0.95rem;
+      }
+
+      .footer-bar {
+        font-size: 0.95rem;
+      }
     }
   </style>
 </head>
